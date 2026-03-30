@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mo Phong Quy Trinh San Xuat Chai Nuoc Tu Nhua Tai Che</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#060b14;--bg2:#0c1220;--bg3:#111a2e;--panel:#0d1525;
+--accent:#00d4ff;--accent2:#0ea5e9;--green:#22c55e;--orange:#f59e0b;
+--red:#ef4444;--purple:#a78bfa;--teal:#2dd4bf;
+--text:#e8ecf4;--muted:#6b7a94;--dim:#384258;
+--glow-accent:0 0 12px rgba(0,212,255,.25);
+--glow-green:0 0 12px rgba(34,197,94,.25);
+--glow-red:0 0 12px rgba(239,68,68,.3);
+}
+body{background:var(--bg);color:var(--text);font-family:'Be Vietnam Pro',sans-serif;overflow-x:hidden}
+.app{max-width:1440px;margin:0 auto;padding:12px}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--panel);border:1px solid rgba(0,212,255,.08);border-radius:10px;margin-bottom:12px}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#00d4ff,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:18px}
+.header h1{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:600;color:var(--accent);letter-spacing:.5px}
+.header p{font-size:.72rem;color:var(--muted);margin-top:2px}
+.header-controls{display:flex;gap:6px}
+.h-btn{padding:6px 14px;border:1px solid var(--dim);background:rgba(0,212,255,.04);color:var(--accent);border-radius:6px;font-size:.72rem;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
+.h-btn:hover{background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.3)}
+.h-btn.active{background:rgba(0,212,255,.15);border-color:var(--accent);box-shadow:var(--glow-accent)}
+.h-btn.run{border-color:rgba(34,197,94,.3);color:var(--green);background:rgba(34,197,94,.06)}
+.h-btn.run:hover{background:rgba(34,197,94,.12)}
+.h-btn.run.active{box-shadow:var(--glow-green)}
+
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:1fr 340px;gap:12px}
+@media(max-width:960px){.main{grid-template-columns:1fr}}
+
+/* CANVAS AREA */
+.canvas-wrap{background:var(--panel);border:1px solid rgba(0,212,255,.06);border-radius:10px;overflow:hidden;position:relative}
+.canvas-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.04)}
+.canvas-bar span{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:1px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+canvas{display:block;width:100%;cursor:pointer;background:#080e1a}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+.card{background:var(--panel);border:1px solid rgba(255,255,255,.04);border-radius:10px;padding:14px}
+.card-title{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--bg2);border-radius:8px;padding:10px}
+.stat-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:600;margin-top:3px}
+.stat-val.cyan{color:var(--accent)}.stat-val.green{color:var(--green)}
+.stat-val.orange{color:var(--orange)}.stat-val.purple{color:var(--purple)}
+
+/* PHASE PROGRESS */
+.phase-bar{display:flex;flex-direction:column;gap:6px}
+.phase-row{display:flex;align-items:center;gap:8px}
+.phase-indicator{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;flex-shrink:0}
+.phase-info{flex:1;min-width:0}
+.phase-name{font-size:.72rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phase-prog-bar{height:4px;background:var(--bg);border-radius:2px;margin-top:3px;overflow:hidden}
+.phase-prog-fill{height:100%;border-radius:2px;transition:width .3s}
+.phase-pct{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);min-width:30px;text-align:right}
+
+/* DETAIL PANEL */
+.detail-panel{display:none;animation:slideUp .2s}
+.detail-panel.show{display:block}
+@keyframes slideUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.detail-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.detail-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.detail-title{font-size:.85rem;font-weight:600}
+.detail-sub{font-size:.68rem;color:var(--muted)}
+.detail-body{font-size:.75rem;line-height:1.7;color:var(--muted)}
+.detail-body strong{color:var(--text);font-weight:500}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.tag{font-size:.62rem;padding:3px 8px;border-radius:12px;font-weight:500}
+.tag.risk{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.15)}
+.tag.tip{background:rgba(34,197,94,.08);color:#4ade80;border:1px solid rgba(34,197,94,.12)}
+.tag.ccp{background:rgba(239,68,68,.15);color:#fff;border:1px solid rgba(239,68,68,.25);font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.5px}
+.tag.warn{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.15)}
+.params-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.param{background:var(--bg2);border-radius:6px;padding:8px}
+.param-label{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.param-val{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:500;margin-top:2px;color:var(--accent)}
+.close-detail{position:absolute;top:10px;right:10px;background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px}
+.close-detail:hover{color:var(--text)}
+
+/* LOG */
+.log-wrap{max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.log-wrap::-webkit-scrollbar{width:3px}
+.log-wrap::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+.log-entry{font-size:.68rem;padding:4px 8px;border-radius:4px;background:var(--bg2);display:flex;gap:8px;align-items:flex-start;animation:fadeLog .2s}
+@keyframes fadeLog{from{opacity:0;transform:translateY(-3px)}}
+.log-time{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--dim);white-space:nowrap;margin-top:1px}
+.log-msg{color:var(--muted);line-height:1.4}
+.log-entry.ok{border-left:2px solid var(--green)}
+.log-entry.warn{border-left:2px solid var(--orange)}
+.log-entry.err{border-left:2px solid var(--red)}
+.log-entry.info{border-left:2px solid var(--accent)}
+
+/* SPEED */
+.speed-row{display:flex;gap:4px;margin-top:6px}
+.sp-btn{flex:1;padding:5px;border:1px solid var(--dim);background:var(--bg2);color:var(--muted);border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:.62rem;cursor:pointer;text-align:center;transition:all .15s}
+.sp-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.06)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <div class="header-left">
+    <div class="logo">&#9881;</div>
+    <div><h1>SCADA — Day chuyen san xuat</h1><p>Chai nuoc tu nhua tai che PET &bull; Mo phong tuong tac</p></div>
+  </div>
+  <div class="header-controls">
+    <button class="h-btn run active" id="btnRun" onclick="toggleRun()">&#9654; Chay</button>
+    <button class="h-btn" id="btnStep" onclick="stepOnce()">&#9654;| Buoc</button>
+    <button class="h-btn" onclick="resetAll()">&#8634; Reset</button>
+  </div>
+</div>
+
+<div class="main">
+<div class="canvas-wrap">
+  <div class="canvas-bar">
+    <span><span class="live-dot" id="liveDot"></span>PRODUCTION LINE — REALTIME</span>
+    <span id="throughputLabel">0 chai/phut</span>
+  </div>
+  <canvas id="cv"></canvas>
+</div>
+
+<div class="sidebar">
+  <div class="card">
+    <div class="card-title">&#128202; Thong ke</div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-label">Tong san xuat</div><div class="stat-val cyan" id="totalProd">0</div></div>
+      <div class="stat"><div class="stat-label">Dat chuan</div><div class="stat-val green" id="passRate">100%</div></div>
+      <div class="stat"><div class="stat-label">Loi / Reject</div><div class="stat-val orange" id="rejectCount">0</div></div>
+      <div class="stat"><div class="stat-label">Thoi gian</div><div class="stat-val purple" id="elapsedTime">00:00</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">&#128295; Tien do giai doan</div>
+    <div class="phase-bar" id="phaseBar"></div>
+  </div>
+
+  <div class="card" style="position:relative">
+    <div class="card-title">&#128269; Chi tiet buoc</div>
+    <div id="detailDefault" style="font-size:.72rem;color:var(--muted)">Nhan vao bat ky buoc nao tren so do de xem thong tin chi tiet, thong so ky thuat va canh bao.</div>
+    <div class="detail-panel" id="detailPanel">
+      <button class="close-detail" onclick="closeDetail()">&times;</button>
+      <div class="detail-header">
+        <div class="detail-icon" id="detailIcon"></div>
+        <div><div class="detail-title" id="detailTitle"></div><div class="detail-sub" id="detailSub"></div></div>
+      </div>
+      <div class="tag-row" id="detailTags"></div>
+      <div class="params-grid" id="detailParams"></div>
+      <div class="detail-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">&#9889; Toc do</div>
+    <div class="speed-row">
+      <div class="sp-btn" onclick="setSpd(1)" id="sp1">1x</div>
+      <div class="sp-btn active" onclick="setSpd(2)" id="sp2">2x</div>
+      <div class="sp-btn" onclick="setSpd(4)" id="sp4">4x</div>
+      <div class="sp-btn" onclick="setSpd(8)" id="sp8">8x</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">&#128203; Nhat ky</div>
+    <div class="log-wrap" id="logWrap"></div>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+// ===== CANVAS SETUP =====
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const dpr=window.devicePixelRatio||1;
+let CW=920,CH=600;
+function resizeCanvas(){
+  const r=cv.parentElement.getBoundingClientRect();
+  const w=r.width;
+  const ratio=w/CW;
+  cv.style.width=w+'px';
+  cv.style.height=(CH*ratio)+'px';
+  cv.width=CW*dpr;
+  cv.height=CH*dpr;
+  cx.setTransform(dpr,0,0,dpr,0,0);
+}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+
+// ===== STATE =====
+let running=true,spd=2,frame=0,elapsed=0;
+let totalProduced=0,totalReject=0,activeStep=-1;
+
+// ===== STEPS DATA =====
+const steps=[
+  {id:0,name:'Rac nhua',short:'Nguon',phase:0,x:60,y:80,w:110,h:52,color:'#2dd4bf',icon:'\u267B',
+   ccp:false,
+   detail:{sub:'Nguon nguyen lieu dau vao',tags:[{t:'Kiem soat nguon',c:'warn'}],
+   params:[{l:'Loai',v:'PET #1'},{l:'Nguon',v:'Post-consumer'},{l:'Tap chat',v:'<5%'},{l:'Do am',v:'<3%'}],
+   body:'Chi chap nhan chai PET da tung chua <strong>thuc pham va do uong</strong>. Tuyet doi khong dung chai dung hoa chat, thuoc tru sau. Can he thong phan loai quang hoc NIR (Near-Infrared) de loai nhua non-PET (HDPE, PP, PVC). <strong>PVC lan vao se pha huy toan bo lo nau.</strong>'}},
+
+  {id:1,name:'Phan loai + Rua',short:'Rua',phase:0,x:200,y:80,w:130,h:52,color:'#2dd4bf',icon:'\u{1F6BF}',
+   ccp:false,
+   detail:{sub:'Tach tap chat, loai keo nhan',tags:[{t:'Rua nong 85°C',c:'tip'},{t:'Keo nhan sot',c:'risk'}],
+   params:[{l:'Nhiet do',v:'85°C'},{l:'NaOH',v:'2%'},{l:'Thoi gian',v:'15 phut'},{l:'Nuoc',v:'Tuan hoan'}],
+   body:'Hot wash (rua nong) la <strong>bat buoc</strong> de loai keo, muc in, dau va. NaOH 2% pha trong nuoc 85°C. Nuoc rua phai duoc <strong>loc va tai su dung</strong> (tiet kiem 70% nuoc). Sau rua: rua lai bang nuoc sach, say kho. Manh nhua phai <strong>trong suot, khong con vet ban</strong>.'}},
+
+  {id:2,name:'Nghien',short:'Nghien',phase:0,x:360,y:80,w:100,h:52,color:'#2dd4bf',icon:'\u2699',
+   ccp:false,
+   detail:{sub:'Tao manh nhua (flake)',tags:[{t:'Kich thuoc deu',c:'tip'},{t:'Bui nhua',c:'warn'}],
+   params:[{l:'Kich thuoc',v:'8-12mm'},{l:'May',v:'Granulator'},{l:'Cong suat',v:'500kg/h'},{l:'Loc',v:'Tach kim loai'}],
+   body:'Nghien chai thanh manh 8-12mm. <strong>Truoc khi nghien phai tach nam cham</strong> loai manh kim loai. Bui nhua sinh ra can he thong hut bui cong nghiep. Manh qua lon: khong nau deu. Manh qua nho: mat nhieu nhua khi say. <strong>Dao nghien thay moi 500 gio.</strong>'}},
+
+  {id:3,name:'Nau chay + Hat',short:'SSP',phase:0,x:490,y:80,w:130,h:52,color:'#2dd4bf',icon:'\u{1F525}',
+   ccp:true,ccpNum:1,
+   detail:{sub:'SSP Decontamination — CCP1',tags:[{t:'CCP1',c:'ccp'},{t:'FDA LNO bat buoc',c:'risk'},{t:'SSP',c:'tip'}],
+   params:[{l:'Nhiet do SSP',v:'200-220°C'},{l:'Chan khong',v:'<1 mbar'},{l:'Thoi gian',v:'6-12h'},{l:'IV phuc hoi',v:'0.78-0.82'}],
+   body:'<strong>BUOC THEN CHOT NHAT.</strong> SSP (Solid State Polycondensation) gia nhiet manh PET trong chan khong de: (1) khu toan bo chat nhiem bay hoi, (2) phuc hoi IV (Intrinsic Viscosity) — do ben co hoc cua nhua. <strong>Khong co SSP = KHONG dat food-grade.</strong> FDA yeu cau moi quy trinh phai duoc danh gia rieng va nhan Letter of No Objection (LNO). Muc di chuyen hoa chat: <strong>duoi 0.5 ppb</strong>.'}},
+
+  {id:4,name:'Ep phoi',short:'Preform',phase:1,x:120,y:210,w:120,h:52,color:'#a78bfa',icon:'\u{1F3ED}',
+   ccp:false,
+   detail:{sub:'Injection Molding — Tao phoi chai',tags:[{t:'Nhiet do chinh xac',c:'tip'},{t:'Bong khi',c:'risk'}],
+   params:[{l:'Nhiet barrel',v:'270-285°C'},{l:'Ap phun',v:'100-140 bar'},{l:'Khuon',v:'24 cavity'},{l:'Chu ky',v:'8-12 giay'}],
+   body:'Hat nhua nau chay va phun vao khuon tao phoi (preform). Preform phai <strong>trong suot, khong vet trang</strong> (vet trang = crystallization do nhiet khong deu). Do day thanh preform quyet dinh do ben chai cuoi. <strong>Khuon multi-cavity</strong> (8-24 cavity) tang nang suat gap 8-24 lan.'}},
+
+  {id:5,name:'Thoi chai',short:'Blow',phase:1,x:280,y:210,w:130,h:52,color:'#a78bfa',icon:'\u{1F4A8}',
+   ccp:true,ccpNum:2,
+   detail:{sub:'Stretch Blow Molding — CCP2',tags:[{t:'CCP2',c:'ccp'},{t:'Nhiet deu',c:'tip'},{t:'Chai mong',c:'risk'}],
+   params:[{l:'Preheat',v:'95-115°C'},{l:'Pre-blow',v:'8-12 bar'},{l:'Final blow',v:'25-40 bar'},{l:'Day thanh',v:'>0.2mm'}],
+   body:'Gia nhiet preform den <strong>95-115°C</strong> (vung chuyen pha PET). Thoi 2 giai doan: pre-blow (keo gian) va final blow (dinh hinh). <strong>Nhiet khong deu = chai lech, mong mot phia.</strong> Kiem tra bat buoc: top load test (luc nen), burst test (ap suat no), drop test (roi). Do day thanh chai toi thieu <strong>0.2mm</strong>.'}},
+
+  {id:6,name:'AI kiem tra',short:'QC',phase:1,x:450,y:210,w:120,h:52,color:'#a78bfa',icon:'\u{1F916}',
+   ccp:false,
+   detail:{sub:'Camera Vision + Deep Learning',tags:[{t:'200+ chai/phut',c:'tip'},{t:'Reject <1%',c:'tip'}],
+   params:[{l:'Camera',v:'4K 120fps'},{l:'AI model',v:'YOLOv8'},{l:'Kiem tra',v:'5 loai loi'},{l:'Reject',v:'Tu dong'}],
+   body:'He thong camera toc do cao kiem tra: <strong>do trong suot, vet nut, bong khi, kich thuoc mieng chai, do day thanh</strong>. Chai loi tu dong reject ra day chuyen rieng. Day la diem <strong>NANG CAP de ghi diem</strong> — nha may truyen thong chi kiem tra thu cong 5%. AI dat 99.7% do chinh xac, xu ly 200+ chai/phut.'}},
+
+  {id:7,name:'Rua + Tiet trung',short:'Sterile',phase:2,x:100,y:340,w:140,h:52,color:'#38bdf8',icon:'\u{1F9EA}',
+   ccp:true,ccpNum:3,
+   detail:{sub:'Ozone / UV-C / PAA — CCP3',tags:[{t:'CCP3',c:'ccp'},{t:'Phong sach ISO 7',c:'warn'},{t:'Ozone 0.4ppm',c:'tip'}],
+   params:[{l:'Ozone',v:'0.4 ppm'},{l:'UV-C',v:'40 mJ/cm²'},{l:'Phong sach',v:'ISO Class 7'},{l:'Validation',v:'Hang thang'}],
+   body:'3 phuong phap: <strong>Ozone</strong> (hieu qua nhat, khong du luong), <strong>UV-C</strong> (nhanh nhung chi be mat), <strong>Peracetic acid</strong> (manh nhung can rua lai). Moi truong: phong sach <strong>ISO Class 7 toi thieu</strong>. <strong>PHAI co bao cao validation tiet trung dinh ky</strong>. Vi khuan muc tieu: E.coli = 0, Coliform = 0, Tong vi khuan hieu khi < 100 CFU/mL.'}},
+
+  {id:8,name:'Chiet rot',short:'Fill',phase:2,x:280,y:340,w:120,h:52,color:'#38bdf8',icon:'\u{1F4A7}',
+   ccp:true,ccpNum:4,
+   detail:{sub:'Dinh luong chinh xac — CCP4',tags:[{t:'CCP4',c:'ccp'},{t:'80% su co tai day',c:'risk'},{t:'ISO 5 phong rot',c:'warn'}],
+   params:[{l:'Phong sach',v:'ISO 5-7'},{l:'Do chinh xac',v:'±0.5%'},{l:'Nuoc',v:'RO+UV+Ozone'},{l:'N₂ flush',v:'Co'}],
+   body:'<strong>BUOC NGUY HIEM NHAT</strong> — nuoc tiep xuc truc tiep voi chai mo. Yeu cau: phong sach <strong>ISO 5-7</strong>, ap suat duong trong phong rot (+15 Pa), nuoc da qua RO + UV + ozone. <strong>Nitrogen flushing</strong> truoc dong nap de giam oxy (keo dai HSD). 80% su co nhiem khuan xay ra tai buoc nay. Can giam sat lien tuc: nhiet do, luu luong, ap suat khong khi.'}},
+
+  {id:9,name:'Dong nap',short:'Cap',phase:2,x:440,y:340,w:120,h:52,color:'#38bdf8',icon:'\u{1F510}',
+   ccp:true,ccpNum:5,
+   detail:{sub:'Torque Control + Seal Test — CCP5',tags:[{t:'CCP5',c:'ccp'},{t:'12-17 in-lbs',c:'tip'},{t:'Nap khong kin',c:'risk'}],
+   params:[{l:'Torque',v:'12-17 in-lbs'},{l:'Nap',v:'28mm PCO'},{l:'Test',v:'Vacuum decay'},{l:'UV nap',v:'Co'}],
+   body:'Torque (luc van) <strong>qua long = khong kin → nhiem khuan</strong>. Qua chat = <strong>nut mieng chai</strong>. Can: torque meter tu dong, kiem tra ro ri bang <strong>vacuum decay test cho 100% chai</strong>. Nap phai duoc <strong>tiet trung UV</strong> truoc khi dong. Nitrogen headspace giup giu ap suat on dinh va keo dai HSD.'}},
+
+  {id:10,name:'Dan nhan',short:'Label',phase:3,x:150,y:470,w:120,h:52,color:'#f59e0b',icon:'\u{1F3F7}',
+   ccp:false,
+   detail:{sub:'Laser Date Code + Barcode',tags:[{t:'Laser (khong muc)',c:'tip'},{t:'Nhan lech >2mm',c:'risk'}],
+   params:[{l:'In',v:'Laser CO₂'},{l:'Barcode',v:'EAN-13'},{l:'Kiem tra',v:'Camera 100%'},{l:'Toc do',v:'300/phut'}],
+   body:'In ngay SX + HSD bang <strong>laser</strong> (khong phai muc — de bi xoa). Camera kiem tra: vi tri nhan (lech <2mm), <strong>barcode doc duoc</strong>, thong tin chinh xac. Loi thuong gap: nhan bi nhan, nhan lech, barcode mo. <strong>Moi chai phai co lot number</strong> de truy xuat nguoc.'}},
+
+  {id:11,name:'Dong thung',short:'Pack',phase:3,x:310,y:470,w:120,h:52,color:'#f59e0b',icon:'\u{1F4E6}',
+   ccp:false,
+   detail:{sub:'Robot Palletizing + Traceability',tags:[{t:'QR lot tracking',c:'tip'},{t:'Mat truy xuat',c:'risk'}],
+   params:[{l:'Robot',v:'6-axis'},{l:'Pallet',v:'Auto wrap'},{l:'QR',v:'Moi thung'},{l:'WMS',v:'FIFO'}],
+   body:'Robot gắp tu dong xep chai vao thung, <strong>24 chai/thung</strong>. Moi thung dan <strong>QR code</strong> lien ket: nguon nhua, ngay SX, ca SX, ket qua QC. He thong WMS xuat kho theo FIFO. <strong>ISO 22000 yeu cau truy xuat nguoc den tung lot trong 24h</strong> khi co su co (recall).'}},
+
+  {id:12,name:'Xuat kho',short:'Ship',phase:3,x:470,y:470,w:110,h:52,color:'#f59e0b',icon:'\u{1F69A}',
+   ccp:true,ccpNum:6,
+   detail:{sub:'QC cuoi + Xuat — CCP6',tags:[{t:'CCP6',c:'ccp'},{t:'FIFO',c:'tip'},{t:'Nhiet do kho',c:'warn'}],
+   params:[{l:'QC cuoi',v:'Lay mau 2%'},{l:'Kho',v:'15-25°C'},{l:'Do am',v:'<65%'},{l:'Xuat',v:'FIFO'}],
+   body:'Kiem tra cuoi cung: lay mau <strong>2% moi lot</strong> — kiem tra vi sinh, hoa ly, cam quan. Kho bao quan: <strong>15-25°C, do am <65%</strong>, tranh anh sang truc tiep. Xuat kho theo FIFO (First In First Out). <strong>Moi lo hang co Certificate of Analysis (CoA)</strong> gui kem cho nha phan phoi.'}}
+];
+
+const phases=[
+  {name:'Tai che nhua',color:'#2dd4bf',steps:[0,1,2,3]},
+  {name:'Tao hinh chai',color:'#a78bfa',steps:[4,5,6]},
+  {name:'Ve sinh + Chiet rot',color:'#38bdf8',steps:[7,8,9]},
+  {name:'Hoan thien',color:'#f59e0b',steps:[10,11,12]}
+];
+
+// Connections (from→to)
+const conns=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12]];
+
+// ===== PARTICLES =====
+let particles=[];
+class Particle{
+  constructor(fromIdx){
+    this.fromIdx=fromIdx;
+    this.toIdx=fromIdx<12?fromIdx+1:null;
+    this.progress=0;
+    this.speed=0.008+Math.random()*0.004;
+    this.size=4+Math.random()*2;
+    this.alive=true;
+    this.rejected=false;
+    this.phase=steps[fromIdx].phase;
+  }
+  update(){
+    if(!this.alive||this.toIdx===null)return;
+    this.progress+=this.speed*spd;
+    if(this.progress>=1){
+      this.progress=0;
+      // QC reject chance
+      if(this.toIdx===6&&Math.random()<0.02){
+        this.rejected=true;
+        this.alive=false;
+        totalReject++;
+        addLog('Reject: chai loi phat hien boi AI QC','err');
+        return;
+      }
+      this.fromIdx=this.toIdx;
+      this.toIdx=this.fromIdx<12?this.fromIdx+1:null;
+      this.phase=steps[this.fromIdx].phase;
+      if(this.toIdx===null){
+        this.alive=false;
+        totalProduced++;
+      }
+    }
+  }
+  getPos(){
+    const a=steps[this.fromIdx],b=this.toIdx!==null?steps[this.toIdx]:a;
+    const ax=a.x+a.w/2,ay=a.y+a.h/2;
+    const bx=b.x+b.w/2,by=b.y+b.h/2;
+    const t=this.progress;
+    // Curved path for phase transitions
+    if(a.phase!==b.phase){
+      const mx=(ax+bx)/2,my=ay+40;
+      return{x:ax*(1-t)*(1-t)+2*mx*t*(1-t)+bx*t*t, y:ay*(1-t)*(1-t)+2*my*t*(1-t)+by*t*t};
+    }
+    return{x:ax+(bx-ax)*t,y:ay+(by-ay)*t};
+  }
+}
+
+// Spawn timer
+let spawnTimer=0;
+function spawnParticle(){
+  if(particles.length<80) particles.push(new Particle(0));
+}
+
+// ===== DRAW =====
+function drawBg(){
+  cx.fillStyle='#080e1a';
+  cx.fillRect(0,0,CW,CH);
+  // Grid
+  cx.strokeStyle='rgba(0,212,255,.03)';
+  cx.lineWidth=.5;
+  for(let x=0;x<CW;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,CH);cx.stroke()}
+  for(let y=0;y<CH;y+=40){cx.beginPath();cx.moveTo(0,y);cx.lineTo(CW,y);cx.stroke()}
+}
+
+function drawPhaseLabels(){
+  const py=[{y:55,c:'#2dd4bf',n:'GD1: Tai che nhua'},{y:185,c:'#a78bfa',n:'GD2: Tao hinh chai'},{y:315,c:'#38bdf8',n:'GD3: Ve sinh + Chiet rot'},{y:445,c:'#f59e0b',n:'GD4: Hoan thien'}];
+  py.forEach(p=>{
+    cx.fillStyle=p.c;
+    cx.globalAlpha=.12;
+    cx.fillRect(30,p.y,CW-60,80);
+    cx.globalAlpha=1;
+    cx.font='500 10px "JetBrains Mono"';
+    cx.fillStyle=p.c;
+    cx.textAlign='left';
+    cx.fillText(p.n.toUpperCase(),40,p.y+12);
+  });
+}
+
+function drawConnections(){
+  conns.forEach(([a,b])=>{
+    const sa=steps[a],sb=steps[b];
+    const x1=sa.x+sa.w/2,y1=sa.y+sa.h/2;
+    const x2=sb.x+sb.w/2,y2=sb.y+sb.h/2;
+    cx.beginPath();
+    if(sa.phase!==sb.phase){
+      const mx=(x1+x2)/2,my=y1+40;
+      cx.moveTo(x1,y1);cx.quadraticCurveTo(mx,my,x2,y2);
+    }else{
+      cx.moveTo(x1,y1);cx.lineTo(x2,y2);
+    }
+    cx.strokeStyle='rgba(255,255,255,.06)';
+    cx.lineWidth=2;
+    cx.stroke();
+    // Arrow
+    const angle=Math.atan2(y2-y1,x2-x1);
+    const ax=x2-Math.cos(angle)*(sb.w/2+4);
+    const ay=y2-Math.sin(angle)*(sb.h/2+4);
+    cx.beginPath();
+    cx.moveTo(ax,ay);
+    cx.lineTo(ax-8*Math.cos(angle-0.35),ay-8*Math.sin(angle-0.35));
+    cx.lineTo(ax-8*Math.cos(angle+0.35),ay-8*Math.sin(angle+0.35));
+    cx.closePath();
+    cx.fillStyle='rgba(255,255,255,.08)';
+    cx.fill();
+  });
+}
+
+function drawSteps(){
+  steps.forEach((s,i)=>{
+    const hover=i===activeStep;
+    const processing=particles.some(p=>p.alive&&(p.fromIdx===i||p.toIdx===i));
+
+    // Glow
+    if(processing||hover){
+      cx.shadowColor=s.color;
+      cx.shadowBlur=hover?16:8;
+    }
+    // Box
+    cx.fillStyle=hover?'rgba(255,255,255,.08)':'rgba(255,255,255,.03)';
+    cx.strokeStyle=hover?s.color:(processing?s.color:'rgba(255,255,255,.1)');
+    cx.lineWidth=hover?1.5:0.8;
+    roundRect(cx,s.x,s.y,s.w,s.h,8);
+    cx.fill();cx.stroke();
+    cx.shadowBlur=0;
+
+    // Icon
+    cx.font='16px sans-serif';
+    cx.textAlign='center';
+    cx.textBaseline='middle';
+    cx.fillText(s.icon,s.x+20,s.y+s.h/2);
+
+    // Name
+    cx.font='600 11px "Be Vietnam Pro"';
+    cx.fillStyle=hover?'#fff':s.color;
+    cx.textAlign='left';
+    cx.fillText(s.name,s.x+36,s.y+s.h/2-6);
+
+    // Sub
+    cx.font='400 9px "Be Vietnam Pro"';
+    cx.fillStyle='rgba(255,255,255,.35)';
+    cx.fillText(s.short,s.x+36,s.y+s.h/2+10);
+
+    // CCP badge
+    if(s.ccp){
+      const bx=s.x+s.w-30,by=s.y+4;
+      cx.fillStyle='#ef4444';
+      roundRect(cx,bx,by,28,14,7);
+      cx.fill();
+      cx.font='700 7px "JetBrains Mono"';
+      cx.fillStyle='#fff';
+      cx.textAlign='center';
+      cx.fillText('CCP'+s.ccpNum,bx+14,by+8);
+    }
+    cx.textAlign='left';
+  });
+}
+
+function drawParticles(){
+  particles.forEach(p=>{
+    if(!p.alive)return;
+    const pos=p.getPos();
+    const colors=['#2dd4bf','#a78bfa','#38bdf8','#f59e0b'];
+    const c=colors[p.phase];
+    // Glow
+    cx.beginPath();
+    cx.arc(pos.x,pos.y,p.size+3,0,Math.PI*2);
+    cx.fillStyle=c.replace(')',',0.15)').replace('rgb','rgba');
+    const grd=cx.createRadialGradient(pos.x,pos.y,0,pos.x,pos.y,p.size+4);
+    grd.addColorStop(0,c+'44');grd.addColorStop(1,'transparent');
+    cx.fillStyle=grd;
+    cx.fill();
+    // Dot
+    cx.beginPath();
+    cx.arc(pos.x,pos.y,p.size/2,0,Math.PI*2);
+    cx.fillStyle=c;
+    cx.fill();
+  });
+}
+
+function drawRejectParticles(){
+  particles.forEach(p=>{
+    if(!p.rejected)return;
+    const s=steps[6];
+    cx.beginPath();
+    cx.arc(s.x+s.w+25,s.y+s.h/2+15,3,0,Math.PI*2);
+    cx.fillStyle='#ef4444';
+    cx.fill();
+    cx.font='8px "JetBrains Mono"';
+    cx.fillStyle='#ef444488';
+    cx.textAlign='center';
+    cx.fillText('REJECT',s.x+s.w+25,s.y+s.h/2+30);
+  });
+}
+
+function drawLegend(){
+  cx.font='500 9px "JetBrains Mono"';
+  cx.textAlign='left';
+  const items=[
+    {c:'#ef4444',t:'CCP — Diem kiem soat toi han'},
+    {c:'#2dd4bf',t:'Hat di chuyen = nguyen lieu dang xu ly'},
+    {c:'#6b7a94',t:'Nhan vao buoc de xem chi tiet'}
+  ];
+  items.forEach((it,i)=>{
+    cx.fillStyle=it.c;
+    cx.beginPath();cx.arc(660,CH-50+i*16,4,0,Math.PI*2);cx.fill();
+    cx.fillStyle='#6b7a94';
+    cx.fillText(it.t,672,CH-47+i*16);
+  });
+}
+
+// ===== HELPERS =====
+function roundRect(c,x,y,w,h,r){
+  c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);
+  c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();
+}
+
+// ===== UI =====
+function addLog(msg,type='info'){
+  const w=document.getElementById('logWrap');
+  const d=document.createElement('div');
+  d.className='log-entry '+type;
+  const now=new Date();
+  const t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+  d.innerHTML=`<span class="log-time">${t}</span><span class="log-msg">${msg}</span>`;
+  w.insertBefore(d,w.firstChild);
+  if(w.children.length>40)w.removeChild(w.lastChild);
+}
+
+function updateStats(){
+  document.getElementById('totalProd').textContent=totalProduced;
+  const rate=totalProduced>0?((totalProduced/(totalProduced+totalReject))*100).toFixed(1):'100';
+  document.getElementById('passRate').textContent=rate+'%';
+  document.getElementById('rejectCount').textContent=totalReject;
+  const m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);
+  document.getElementById('elapsedTime').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const tput=elapsed>5?(totalProduced/(elapsed/60)).toFixed(0):0;
+  document.getElementById('throughputLabel').textContent=tput+' chai/phut';
+}
+
+function updatePhaseBar(){
+  const bar=document.getElementById('phaseBar');
+  if(bar.children.length===0){
+    phases.forEach((p,i)=>{
+      const row=document.createElement('div');row.className='phase-row';
+      row.innerHTML=`<div class="phase-indicator" style="background:${p.color}22;color:${p.color}">${i+1}</div>
+        <div class="phase-info"><div class="phase-name" style="color:${p.color}">${p.name}</div>
+        <div class="phase-prog-bar"><div class="phase-prog-fill" id="pf${i}" style="width:0%;background:${p.color}"></div></div></div>
+        <div class="phase-pct" id="pp${i}">0%</div>`;
+      bar.appendChild(row);
+    });
+  }
+  phases.forEach((p,i)=>{
+    const inPhase=particles.filter(pt=>pt.alive&&pt.phase===i).length;
+    const done=particles.filter(pt=>!pt.alive&&!pt.rejected&&pt.fromIdx>=p.steps[p.steps.length-1]).length;
+    const pct=Math.min(100,Math.round((done/Math.max(totalProduced,1))*100*(i+1)/4));
+    document.getElementById('pf'+i).style.width=pct+'%';
+    document.getElementById('pp'+i).textContent=(inPhase>0?inPhase+' ':'')+(pct>0?pct+'%':'—');
+  });
+}
+
+function showDetail(idx){
+  activeStep=idx;
+  const s=steps[idx],d=s.detail;
+  document.getElementById('detailDefault').style.display='none';
+  const panel=document.getElementById('detailPanel');
+  panel.classList.add('show');
+  document.getElementById('detailIcon').textContent=s.icon;
+  document.getElementById('detailIcon').style.background=s.color+'22';
+  document.getElementById('detailTitle').textContent=s.name;
+  document.getElementById('detailTitle').style.color=s.color;
+  document.getElementById('detailSub').textContent=d.sub;
+  // Tags
+  const tr=document.getElementById('detailTags');
+  tr.innerHTML='';
+  d.tags.forEach(tag=>{
+    const sp=document.createElement('span');
+    sp.className='tag '+tag.c;
+    sp.textContent=tag.t;
+    tr.appendChild(sp);
+  });
+  // Params
+  const pg=document.getElementById('detailParams');
+  pg.innerHTML='';
+  d.params.forEach(p=>{
+    pg.innerHTML+=`<div class="param"><div class="param-label">${p.l}</div><div class="param-val">${p.v}</div></div>`;
+  });
+  document.getElementById('detailBody').innerHTML=d.body;
+}
+
+function closeDetail(){
+  activeStep=-1;
+  document.getElementById('detailPanel').classList.remove('show');
+  document.getElementById('detailDefault').style.display='block';
+}
+
+// Canvas click
+cv.addEventListener('click',e=>{
+  const rect=cv.getBoundingClientRect();
+  const scaleX=CW/rect.width,scaleY=CH/rect.height;
+  const mx=(e.clientX-rect.left)*scaleX,my=(e.clientY-rect.top)*scaleY;
+  let clicked=-1;
+  steps.forEach((s,i)=>{
+    if(mx>=s.x&&mx<=s.x+s.w&&my>=s.y&&my<=s.y+s.h) clicked=i;
+  });
+  if(clicked>=0) showDetail(clicked);
+  else closeDetail();
+});
+
+// Hover cursor
+cv.addEventListener('mousemove',e=>{
+  const rect=cv.getBoundingClientRect();
+  const scaleX=CW/rect.width,scaleY=CH/rect.height;
+  const mx=(e.clientX-rect.left)*scaleX,my=(e.clientY-rect.top)*scaleY;
+  let over=false;
+  steps.forEach(s=>{if(mx>=s.x&&mx<=s.x+s.w&&my>=s.y&&my<=s.y+s.h) over=true});
+  cv.style.cursor=over?'pointer':'default';
+});
+
+// Controls
+function toggleRun(){
+  running=!running;
+  const b=document.getElementById('btnRun');
+  b.textContent=running?'\u25B6 Chay':'\u23F8 Dung';
+  b.classList.toggle('active',running);
+  document.getElementById('liveDot').style.background=running?'var(--green)':'var(--orange)';
+  addLog(running?'Day chuyen chay':'Day chuyen tam dung',running?'ok':'warn');
+}
+function stepOnce(){
+  if(running)return;
+  spawnParticle();
+  for(let i=0;i<3;i++) particles.forEach(p=>p.update());
+  frame++;
+}
+function resetAll(){
+  particles=[];totalProduced=0;totalReject=0;elapsed=0;frame=0;activeStep=-1;
+  closeDetail();
+  document.getElementById('logWrap').innerHTML='';
+  addLog('He thong reset thanh cong','ok');
+}
+function setSpd(s){
+  spd=s;
+  document.querySelectorAll('.sp-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sp'+s).classList.add('active');
+}
+
+// ===== MAIN LOOP =====
+let lastTime=0;
+function loop(ts){
+  const dt=(ts-lastTime)/1000;
+  lastTime=ts;
+
+  if(running){
+    elapsed+=dt*spd;
+    spawnTimer+=dt*spd;
+    if(spawnTimer>0.5){spawnParticle();spawnTimer=0}
+    particles.forEach(p=>p.update());
+    particles=particles.filter(p=>p.alive||p.rejected);
+    // Periodic logs
+    if(frame%180===0&&frame>0){
+      const msgs=[
+        ['LiDAR kiem tra vi tri chai tren bang tai','info'],
+        ['Nhiet do phong chiet rot: 22.3°C — dat chuan','ok'],
+        ['Ap suat thoi chai: 32 bar — on dinh','ok'],
+        ['SSP: IV dat 0.81 — food-grade confirmed','ok'],
+        ['Torque dong nap: 14.2 in-lbs — dat chuan','ok'],
+        ['Camera AI: 0 loi phat hien lot hien tai','ok'],
+        ['Ozone tiet trung: 0.4 ppm — dat chuan','info'],
+        ['Muc nuoc RO: 85% — con du','info']
+      ];
+      const m=msgs[Math.floor(Math.random()*msgs.length)];
+      addLog(m[0],m[1]);
+    }
+    frame++;
+  }
+
+  drawBg();
+  drawPhaseLabels();
+  drawConnections();
+  drawParticles();
+  drawRejectParticles();
+  drawSteps();
+  drawLegend();
+  updateStats();
+  if(frame%30===0)updatePhaseBar();
+
+  requestAnimationFrame(loop);
+}
+
+// INIT
+addLog('He thong khoi dong — SCADA online','ok');
+addLog('Kiem tra ket noi cam bien... OK','info');
+addLog('SSP reactor: san sang','ok');
+addLog('Phong sach ISO 7: ap suat +15 Pa','ok');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
