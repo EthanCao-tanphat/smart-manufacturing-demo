@@ -7,7 +7,7 @@
 Sau khi deploy len GitHub Pages, doi tac co the truy cap tai:
 
 ```
-https://<username>.github.io/<repo-name>/
+https://EthanCao-tanphat.github.io/smart-manufacturing-demo/
 ```
 
 ## Danh sach project
